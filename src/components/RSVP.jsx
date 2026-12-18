@@ -81,7 +81,7 @@ export default function RSVP() {
                 ) : (
                   <motion.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -10 }} className="space-y-7">
                     <p className="text-center font-display text-lg italic text-cream/75">
-                      Kindly respond by {fmtDate(rsvp.deadline)}
+                      {/*Kindly respond by {fmtDate(rsvp.deadline)}*/}
                     </p>
                     <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                     <label className="block">
