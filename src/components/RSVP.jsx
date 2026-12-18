@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import config from '../data/config';
 import Reveal from './Reveal';
 import { Frame, Overlay, SectionTitle } from './Ornaments';
-import { fmtDate } from '../utils';
 
 const EMPTY = { name: '', guests: '1', attendance: 'yes', message: '', website: '' }; // `website` is a spam trap
 
@@ -80,9 +79,6 @@ export default function RSVP() {
                   </motion.div>
                 ) : (
                   <motion.form key="form" onSubmit={submit} exit={{ opacity: 0, y: -10 }} className="space-y-7">
-                    <p className="text-center font-display text-lg italic text-cream/75">
-                      {/*Kindly respond by {fmtDate(rsvp.deadline)}*/}
-                    </p>
                     <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                     <label className="block">
                       <span className="eyebrow">Guest Name</span>

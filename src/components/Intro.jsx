@@ -33,6 +33,16 @@ export default function Intro({ onTap, onReveal, onDone }) {
   const layout = useLayout();
   const videoRef = useRef(null);
   const bgVideoRef = useRef(null); // blurred backdrop copy (laptop/tablet layout only)
+
+  // React only sets the `muted` property; iOS Safari also looks for the attributes when deciding whether a video may play inline.
+  useEffect(() => {
+    [videoRef.current, bgVideoRef.current].forEach((v) => {
+      if (!v) return;
+      v.defaultMuted = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('webkit-playsinline', '');
+    });
+  }, [layout]);
   // On wider screens the portrait video sits over its blurred copy, so its left and right edges fade into the backdrop.
   const fade = 'linear-gradient(to right, transparent 0, #000 20%, #000 80%, transparent 100%)';
   // The side artwork ends at its image edge; fade that edge so it dissolves toward the centre instead of being cut off.
@@ -41,30 +51,53 @@ export default function Intro({ onTap, onReveal, onDone }) {
     ? { width: 'min(100vw, 560px, 56.28svh)', WebkitMaskImage: fade, maskImage: fade }
     : { width: '100%' };
 
+  // iPhone Safari only lets a video start from inside the tap itself. Starting and stopping it right away "unlocks"
+  // it, so it can be played again after the seal animation.
+  function prime(v) {
+    if (!v) return;
+    v.muted = true;
+    v.play()?.then(() => v.pause()).catch(() => {});
+  }
+
+  // Resolves once the doors are open (or the video ended, stalled, or took too long): the invitation never waits on it.
+  function waitForDoors(v) {
+    return new Promise((res) => {
+      const t0 = performance.now();
+      let last = v.currentTime;
+      let lastMove = t0;
+      const check = (now) => {
+        if (v.currentTime >= FADE_AT || v.ended) return res();
+        if (v.currentTime !== last) { last = v.currentTime; lastMove = now; }
+        if (now - lastMove > 2500 || now - t0 > 12000) return res(); // stalled or far too slow
+        requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
+  }
+
   async function open() {
     if (busy) return;
     setBusy(true);
     onTap?.(); // inside the click so audio is allowed to start
+    const v = videoRef.current;
+    const bg = bgVideoRef.current;
+    prime(v);
+    prime(bg);
     animate('#halo', { scale: [1, 3.2], opacity: [1, 0] }, { duration: 1.5, ease: 'easeOut' });
     await animate('#seal', { scale: [1, 1.12, 0.01], rotate: [0, 0, 30], opacity: [1, 1, 0] }, { duration: 1, times: [0, 0.35, 1] });
     if (layout === 'pillar') {
       animate('#florals', { scale: 1.12, opacity: 0.35 }, { duration: 3.2, ease: EASE });
     }
-    // Play the doors; once they are open (or if the video cannot play) the invitation starts and the intro fades out.
-    const v = videoRef.current;
+    // Play the doors; if the video cannot play (Low Power Mode, slow network) the invitation simply carries on.
     try {
-      const bg = bgVideoRef.current;
-      if (bg) { bg.currentTime = VIDEO_START; bg.playbackRate = PLAYBACK_RATE; bg.play().catch(() => {}); }
-      v.currentTime = VIDEO_START;
-      v.playbackRate = PLAYBACK_RATE;
-      await v.play();
-      await Promise.race([
-        new Promise((res) => {
-          const check = () => (v.currentTime >= FADE_AT || v.ended ? res() : requestAnimationFrame(check));
-          check();
-        }),
-        new Promise((res) => setTimeout(res, 12000)),
-      ]);
+      for (const el of [bg, v]) {
+        if (!el) continue;
+        if (el.readyState >= 1) el.currentTime = VIDEO_START;
+        el.playbackRate = PLAYBACK_RATE;
+      }
+      bg?.play()?.catch(() => {});
+      const started = await Promise.race([v.play().then(() => true), new Promise((res) => setTimeout(() => res(false), 3500))]);
+      if (started) await waitForDoors(v);
     } catch (err) {
       console.error('Door video failed:', err);
     }

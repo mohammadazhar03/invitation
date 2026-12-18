@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import config from '../data/config';
 import Countdown from './Countdown';
@@ -154,6 +154,24 @@ export default function Film({ onPauseChange, onReplay }) {
     { key: 'countdown', ms: 6500, node: <Stage><Countdown /></Stage> },
     { key: 'closing', ms: 0, bg: 'curtains', node: <Closing onRsvp={() => setRsvpOpen(true)} onReplay={() => { onReplay?.(); go(0); }} /> },
   ];
+  // The RSVP panel gets its own history entry, so the phone's back button / swipe closes it instead of leaving the site.
+  useEffect(() => {
+    if (!rsvpOpen) return;
+    history.pushState({ rsvp: true }, '');
+    const onPop = () => setRsvpOpen(false);
+    const onKey = (e) => { if (e.key === 'Escape') closeRsvp(); };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [rsvpOpen]);
+  const closeRsvp = () => {
+    if (history.state?.rsvp) history.back(); // popstate then closes the panel
+    else setRsvpOpen(false);
+  };
+
   const last = scenes.length - 1;
   const go = (i) => { setScratched(false); setIndex(Math.max(0, Math.min(last, i))); };
   const scene = scenes[index];
@@ -211,7 +229,7 @@ export default function Film({ onPauseChange, onReplay }) {
       <AnimatePresence>
         {rsvpOpen && (
           <motion.div className="absolute inset-0 z-[60] overflow-y-auto bg-[#0a0806]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button type="button" onClick={() => setRsvpOpen(false)} className="btn-gold fixed right-4 top-4 z-10 bg-ink/80 !px-4 !py-2">Close</button>
+            <button type="button" onClick={closeRsvp} className="btn-gold btn-solid fixed left-4 top-4 z-10 !px-5 !py-2.5 shadow-[0_0_20px_rgba(0,0,0,.7)]">&larr; Back</button>
             <RSVP />
           </motion.div>
         )}
