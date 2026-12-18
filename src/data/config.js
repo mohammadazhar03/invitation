@@ -15,7 +15,8 @@ const config = {
 
   hero: {
     bismillah: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
-    welcome: 'We are honoured to welcome you to the wedding ceremony of',
+    welcome: 'We are honoured to welcome you to the Wedding Ceremony of',
+    welcomeWalima: 'We are honoured to welcome you to the Walima Ceremony of', // shown on the Walima-only link
   },
 
   // "Scratch to reveal" heart: shows the first event's date and time.

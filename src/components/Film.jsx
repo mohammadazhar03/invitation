@@ -28,7 +28,7 @@ function Names() {
   return (
     <Stage>
       <motion.p {...rise(0.3)} className="shimmer-ivory font-arabic text-3xl sm:text-4xl" dir="rtl">{hero.bismillah}</motion.p>
-      <motion.p {...rise(1.2)} className="mx-auto mt-6 max-w-[17rem] font-display text-xl font-semibold italic leading-relaxed text-cream sm:max-w-sm sm:text-2xl">{hero.welcome}</motion.p>
+      <motion.p {...rise(1.2)} className="mx-auto mt-6 max-w-[17rem] font-display text-xl font-semibold italic leading-relaxed text-cream sm:max-w-sm sm:text-2xl">{config.invite === 'walima' ? hero.welcomeWalima : hero.welcome}</motion.p>
       <motion.h1 {...rise(2.6)} className="mt-6 font-display font-semibold italic leading-[1.1] tracking-wide">
         <span className="shimmer-ivory block text-5xl sm:text-6xl">{couple.groom}</span>
         <span className="my-1 block font-display text-3xl italic text-gold-soft">&amp;</span>
