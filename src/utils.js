@@ -14,6 +14,16 @@ export const timeLabel = (ev) => ev.timeText || `${fmtTime(ev.start)} onwards`;
 export const mapsHref = (v) =>
   v.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name} ${v.address}`)}`;
 
+// iPhone, iPad and Mac: these offer a choice between Apple Maps and Google Maps.
+export const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+
+// Apple Maps link for a venue: its own `appleMapsUrl` from config.js if set, else a pin from `lat`/`lng`, else a name + address search.
+export const appleMapsHref = (v) =>
+  v.appleMapsUrl ||
+  (v.lat != null && v.lng != null
+    ? `https://maps.apple.com/?ll=${v.lat},${v.lng}&q=${encodeURIComponent(v.name)}`
+    : `https://maps.apple.com/?q=${encodeURIComponent(`${v.name} ${v.address}`)}`);
+
 const icsDate = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const esc = (s) => s.replace(/[,;]/g, '\\$&');
 
@@ -94,8 +104,7 @@ export function gcalHref(ev) {
 
 // One "save the date" action: Apple devices get the calendar file, everyone else gets Google Calendar.
 export function saveTheDate(ev) {
-  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-  if (apple) downloadIcs(ev);
+  if (isApple()) downloadIcs(ev);
   else window.open(gcalHref(ev), '_blank', 'noopener');
 }
 

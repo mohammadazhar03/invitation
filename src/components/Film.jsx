@@ -5,7 +5,7 @@ import Countdown from './Countdown';
 import ScratchReveal from './ScratchReveal';
 import RSVP from './RSVP';
 import { Divider, Medallion, Overlay, Seal } from './Ornaments';
-import { asset, coupleImage, handsImage, fmtDate, timeLabel, mapsHref, saveTheDate } from '../utils';
+import { asset, coupleImage, handsImage, fmtDate, timeLabel, mapsHref, appleMapsHref, isApple, saveTheDate } from '../utils';
 
 const ease = [0.22, 1, 0.36, 1];
 const rise = (delay = 0) => ({
@@ -81,7 +81,7 @@ function Hands() {
   );
 }
 
-function EventScene({ ev }) {
+function EventScene({ ev, onMaps }) {
   const { venue } = ev;
   return (
     <Stage>
@@ -101,7 +101,13 @@ function EventScene({ ev }) {
         <p className="text-lg italic text-cream/90">{venue.address}</p>
       </motion.div>
       <motion.div {...rise(3)} className="mt-6 flex flex-wrap justify-center gap-3">
-        <a href={mapsHref(venue)} target="_blank" rel="noopener noreferrer" className="btn-gold btn-solid !px-5">View Location</a>
+        <a
+          href={mapsHref(venue)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => { if (isApple()) { e.preventDefault(); onMaps(venue); } }} // Apple devices choose between Apple Maps and Google Maps
+          className="btn-gold btn-solid !px-5"
+        >View Location</a>
         <button type="button" onClick={() => saveTheDate(ev)} className="btn-gold !px-5">Add to Calendar</button>
       </motion.div>
     </Stage>
@@ -143,6 +149,7 @@ export default function Film({ onPauseChange, onReplay }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
+  const [mapChoice, setMapChoice] = useState(null); // venue whose map app is being chosen (Apple devices)
   const [scratched, setScratched] = useState(false); // the scratch scene waits for the guest before the film moves on
 
   const scenes = [
@@ -150,7 +157,7 @@ export default function Film({ onPauseChange, onReplay }) {
     { key: 'couple', ms: 11000, node: <CoupleVerse /> },
     { key: 'scratch', ms: 6000, gate: true, node: <div className="absolute inset-0 flex items-center justify-center"><ScratchReveal compact onRevealed={() => setScratched(true)} /></div> },
     { key: 'hands', ms: 7000, node: <Hands /> },
-    ...config.events.map((ev) => ({ key: ev.key, ms: 8000, node: <EventScene ev={ev} /> })),
+    ...config.events.map((ev) => ({ key: ev.key, ms: 8000, node: <EventScene ev={ev} onMaps={setMapChoice} /> })),
     { key: 'countdown', ms: 6500, node: <Stage><Countdown /></Stage> },
     { key: 'closing', ms: 0, bg: 'curtains', node: <Closing onRsvp={() => setRsvpOpen(true)} onReplay={() => { onReplay?.(); go(0); }} /> },
   ];
@@ -210,7 +217,7 @@ export default function Film({ onPauseChange, onReplay }) {
             {i === index && s.ms > 0 && !(s.gate && !scratched) && (
               <div
                 className="film-fill h-full w-full origin-left bg-gold-soft"
-                style={{ animationDuration: `${s.ms}ms`, animationPlayState: paused || rsvpOpen ? 'paused' : 'running' }}
+                style={{ animationDuration: `${s.ms}ms`, animationPlayState: paused || rsvpOpen || mapChoice ? 'paused' : 'running' }}
                 onAnimationEnd={() => go(index + 1)}
               />
             )}
@@ -225,6 +232,34 @@ export default function Film({ onPauseChange, onReplay }) {
         </Btn>
         <Btn label="Next" onClick={() => go(index + 1)} disabled={index === last || locked}><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></Btn>
       </div>
+
+      <AnimatePresence>
+        {mapChoice && (
+          <motion.div
+            className="absolute inset-0 z-[65] flex items-end justify-center bg-black/65 p-4 pb-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMapChoice(null)}
+          >
+            <motion.div
+              className="w-full max-w-sm rounded-2xl border border-gold/50 bg-[#120e09] p-6 text-center shadow-[0_0_40px_rgba(0,0,0,.8)]"
+              initial={{ y: 40 }}
+              animate={{ y: 0 }}
+              exit={{ y: 40 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p className="eyebrow">Open in</p>
+              <p className="mt-2 font-display text-xl text-gold-bright">{mapChoice.name}</p>
+              <div className="mt-5 flex flex-col gap-3">
+                <a href={appleMapsHref(mapChoice)} target="_blank" rel="noopener noreferrer" onClick={() => setMapChoice(null)} className="btn-gold btn-solid">Apple Maps</a>
+                <a href={mapsHref(mapChoice)} target="_blank" rel="noopener noreferrer" onClick={() => setMapChoice(null)} className="btn-gold">Google Maps</a>
+                <button type="button" onClick={() => setMapChoice(null)} className="mt-1 font-sans text-[.7rem] uppercase tracking-[.3em] text-cream/70">Cancel</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {rsvpOpen && (

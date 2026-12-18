@@ -54,6 +54,7 @@ const config = {
         name: 'Amber Garden Function Hall',
         address: 'Chandrayangutta Road, Hyderabad',
         mapsUrl: 'https://maps.app.goo.gl/WDo57p2DMbiKMZdJ7?g_st=ic',
+        appleMapsUrl: 'https://maps.apple/p/nDJKICN1njccN3',
       },
     },
     {
@@ -66,6 +67,7 @@ const config = {
         name: 'Patel Garden Function Hall',
         address: 'Zaheerabad, Telangana',
         mapsUrl: 'https://maps.app.goo.gl/JUjDJmGyJzw18QpK9?g_st=ic',
+        appleMapsUrl: 'https://maps.apple/p/kFGFriNZ~0AkN.z',
       },
     },
   ],
