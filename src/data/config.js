@@ -75,7 +75,7 @@ const config = {
 
   rsvp: {
     deadline: '2026-12-15',
-    whatsappNumber: '919581610928', // country code + number, digits only
+    whatsappNumber: '917730887850', // country code + number, digits only
     // Google Apps Script web-app URL (see google-apps-script/README.md). Empty => WhatsApp only.
     // Replies are saved to your Google Sheet; the WhatsApp button stays as an optional extra.
     endpoint: 'https://script.google.com/macros/s/AKfycbxjuY0NLka14YC2Ts12PltOfoKXCf5SLYpeGBaJMnKf6gG7Y08WUfGqkCY2EW349y_9xg/exec',
@@ -84,7 +84,7 @@ const config = {
   // Reminders added to the downloaded calendar invite, in hours before the event starts.
   calendarAlerts: [24, 12, 3],
 
-  contact: { name: 'Mazhar', phone: '+91 95816 10928' },
+  contact: { name: 'Azhar', phone: '+91 77308 87850' },
 
   music: '/music.m4a', // file in /public. Empty hides the music button.
 };
