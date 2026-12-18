@@ -5,7 +5,7 @@ import Countdown from './Countdown';
 import ScratchReveal from './ScratchReveal';
 import RSVP from './RSVP';
 import { Divider, Medallion, Overlay, Seal } from './Ornaments';
-import { asset, coupleImage, handsImage, fmtDate, fmtTime, mapsHref, saveTheDate } from '../utils';
+import { asset, coupleImage, handsImage, fmtDate, timeLabel, mapsHref, saveTheDate } from '../utils';
 
 const ease = [0.22, 1, 0.36, 1];
 const rise = (delay = 0) => ({
@@ -96,7 +96,7 @@ function EventScene({ ev }) {
         <p className="font-display text-xl uppercase tracking-[.3em] text-cream">{fmtDate(ev.start, { month: 'long', year: 'numeric' })}</p>
       </motion.div>
       <motion.div {...rise(2)} className="mt-5 font-display text-xl text-cream">
-        <p>{fmtTime(ev.start)} onwards</p>
+        <p>{timeLabel(ev)}</p>
         <p className="mt-3 text-2xl text-gold-bright">{venue.name}</p>
         <p className="text-lg italic text-cream/90">{venue.address}</p>
       </motion.div>

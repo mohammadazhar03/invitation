@@ -47,8 +47,9 @@ const config = {
       key: 'nikah',
       name: 'Nikah',
       arabic: 'ٱلنِّكَاح',
-      start: '2026-12-28T16:00:00+05:30',
-      end: '2026-12-28T21:00:00+05:30',
+      timeText: 'After Isha', // shown instead of the clock time; start/end below drive the calendar entry and countdown
+      start: '2026-12-28T19:30:00+05:30',
+      end: '2026-12-29T00:30:00+05:30',
       venue: {
         name: 'Amber Garden Function Hall',
         address: 'Chandrayangutta Road, Hyderabad',
@@ -59,8 +60,8 @@ const config = {
       key: 'walima',
       name: 'Walima',
       arabic: 'ٱلْوَلِيمَة',
-      start: '2026-12-30T19:00:00+05:30',
-      end: '2026-12-30T23:00:00+05:30',
+      start: '2026-12-30T21:30:00+05:30',
+      end: '2026-12-31T01:30:00+05:30',
       venue: {
         name: 'Patel Garden Function Hall',
         address: 'Zaheerabad, Telangana',
@@ -77,7 +78,7 @@ const config = {
     endpoint: 'https://script.google.com/macros/s/AKfycbxjuY0NLka14YC2Ts12PltOfoKXCf5SLYpeGBaJMnKf6gG7Y08WUfGqkCY2EW349y_9xg/exec',
   },
 
-  contact: { name: 'Mazhar', phone: '+91 77308 87850' },
+  contact: { name: 'Mazhar', phone: '+91 95816 10928' },
 
   music: '/music.m4a', // file in /public. Empty hides the music button.
 };

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import config from '../data/config';
 import Reveal from './Reveal';
 import { Overlay, SectionTitle } from './Ornaments';
-import { fmtDate, fmtTime } from '../utils';
+import { fmtDate, timeLabel } from '../utils';
 
 // Same heart path is used for the foil on the canvas and the SVG outline underneath.
 const HEART = 'M50 85C10 55 0 35 0 22 0 10 10 0 24 0c11 0 21 6 26 15C55 6 65 0 76 0c14 0 24 10 24 22 0 13-10 33-50 63z';
@@ -162,7 +162,7 @@ export default function ScratchReveal({ onRevealed, compact = false }) {
               <span className="eyebrow mt-1 !text-[.55rem] sm:!text-[.65rem]">{fmtDate(ev.start, { weekday: 'long' })}</span>
               <span className="font-display text-[clamp(1.5rem,7.5vw,2.5rem)] font-semibold leading-tight text-gold-bright">{fmtDate(ev.start, { day: 'numeric', month: 'long' })}</span>
               <span className="font-display text-[clamp(1rem,4vw,1.4rem)] leading-tight text-cream">{fmtDate(ev.start, { year: 'numeric' })}</span>
-              <span className="mt-1 font-display text-[clamp(.95rem,3.6vw,1.3rem)] italic text-gold-soft">{fmtTime(ev.start)} onwards</span>
+              <span className="mt-1 font-display text-[clamp(.95rem,3.6vw,1.3rem)] italic text-gold-soft">{timeLabel(ev)}</span>
             </div>
             <canvas
               ref={canvasRef}

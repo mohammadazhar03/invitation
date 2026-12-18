@@ -8,6 +8,9 @@ export const fmtDate = (iso, opts = { day: 'numeric', month: 'long', year: 'nume
 export const fmtTime = (iso) =>
   new Date(iso).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' });
 
+// What guests read as the time: a fixed phrase like "After Isha" when the event has one, else the clock time.
+export const timeLabel = (ev) => ev.timeText || `${fmtTime(ev.start)} onwards`;
+
 export const mapsHref = (v) =>
   v.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name} ${v.address}`)}`;
 
@@ -27,7 +30,7 @@ export function downloadIcs(ev) {
     `DTEND:${icsDate(new Date(ev.end))}`,
     `SUMMARY:${esc(title)}`,
     `LOCATION:${esc(`${ev.venue.name}, ${ev.venue.address}`)}`,
-    `DESCRIPTION:${esc(`${ev.name} at ${ev.venue.name}.\\nDirections: ${mapsHref(ev.venue)}`)}`,
+    `DESCRIPTION:${esc(`${ev.name}${ev.timeText ? ` (${ev.timeText})` : ''} at ${ev.venue.name}.\\nDirections: ${mapsHref(ev.venue)}`)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -47,7 +50,7 @@ export function gcalHref(ev) {
     `&text=${encodeURIComponent(title)}` +
     `&dates=${d(ev.start)}/${d(ev.end)}` +
     `&location=${encodeURIComponent(`${ev.venue.name}, ${ev.venue.address}`)}` +
-    `&details=${encodeURIComponent(`${ev.name} at ${ev.venue.name}.\nDirections: ${mapsHref(ev.venue)}`)}`
+    `&details=${encodeURIComponent(`${ev.name}${ev.timeText ? ` (${ev.timeText})` : ''} at ${ev.venue.name}.\nDirections: ${mapsHref(ev.venue)}`)}`
   );
 }
 
